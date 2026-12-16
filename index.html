@@ -92,6 +92,12 @@
   .blank input::placeholder{color:var(--sub);opacity:.75;font-size:.95rem;letter-spacing:.08em}
   .blank.correct input{border-bottom-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
   .blank.wrong input{border-bottom-color:var(--ng);background:var(--ng-bg);color:var(--ng)}
+  .word{border:0;background:none;padding:2px 3px;margin:0 -3px;border-radius:6px;font:inherit;color:inherit;min-height:36px}
+  .word:hover{background:var(--chip);color:var(--accent)}
+  .word.now{background:var(--amber-bg);color:var(--amber);font-weight:700}
+  .blank.now input{background:var(--amber-bg)}
+  .word-play{border:0;background:none;color:var(--sub);font-size:.62rem;padding:8px 2px;min-height:36px;vertical-align:baseline}
+  .word-play:hover{color:var(--accent)}
   .blank .fix{display:none;font-size:.8rem;font-family:inherit;color:var(--ng);font-weight:700;text-align:center;line-height:1.3}
   .blank.wrong .fix{display:block}
   .section-actions{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
@@ -137,7 +143,7 @@
 <div class="wrap">
   <header class="top">
     <h1><span id="songTitle">Let It Be</span><span class="artist" id="songArtist">The Beatles</span></h1>
-    <p class="lede">公式ミュージックビデオを区間ごとに再生し、白抜きになった歌詞を聴き取って入力するディクテーション教材です。区間は自動で止まり、ループ再生や速度変更もできます。</p>
+    <p class="lede">公式ミュージックビデオを区間ごとに再生し、白抜きになった歌詞を聴き取って入力するディクテーション教材です。区間は自動で止まり、ループ再生や速度変更もできます。歌詞の単語（空欄の横の▶）をタップすると、その単語の箇所から再生できます。</p>
     <ol class="steps">
       <li><b>1</b>区間を再生する</li>
       <li><b>2</b>空欄に聴き取った単語を入力する</li>
@@ -252,26 +258,27 @@
   "use strict";
 
   /* ---------- テスト教材データ（冒頭の抜粋） ----------
-     token: {w:単語, p:後続の句読点, b:この難易度以上で空欄化} */
-  function T(w,b,p){ return {w:w, b:b||0, p:p||""}; }
+     token: {w:単語, p:後続の句読点, b:この難易度以上で空欄化, t:単語の開始時刻（秒・0.1秒単位）}
+     単語時刻は行の開始時刻から音節数で配分した推定値。 */
+  function T(w,b,p,t){ return {w:w, b:b||0, p:p||"", t:t}; }
   var SAMPLE = {
     videoId:"CGj85pVzRJs", title:"Let It Be", artist:"The Beatles",
     sections:[
       { label:"Verse 1（前半）", start:12, end:25, lines:[
-        { start:12, tokens:[T("When"),T("I"),T("find",2),T("myself",3),T("in"),T("times",2),T("of"),T("trouble",1,",")] },
-        { start:18, tokens:[T("Mother",1),T("Mary",2),T("comes",3),T("to"),T("me")] }
+        { start:12, tokens:[T("When",0,"",12.0),T("I",0,"",12.5),T("find",2,"",13.1),T("myself",3,"",13.6),T("in",0,"",14.7),T("times",2,"",15.3),T("of",0,"",16.4),T("trouble",1,",",16.9)] },
+        { start:18, tokens:[T("Mother",1,"",18.0),T("Mary",2,"",19.1),T("comes",3,"",20.2),T("to",0,"",21.3),T("me",0,"",21.9)] }
       ]},
       { label:"Verse 1（後半）", start:25, end:38, lines:[
-        { start:25, tokens:[T("Speaking",2),T("words",3),T("of"),T("wisdom",1,",")] },
-        { start:31, tokens:[T("let",3),T("it"),T("be",2)] }
+        { start:25, tokens:[T("Speaking",2,"",25.0),T("words",3,"",26.1),T("of",0,"",26.6),T("wisdom",1,",",27.2)] },
+        { start:31, tokens:[T("let",3,"",31.0),T("it",0,"",31.6),T("be",2,"",32.1)] }
       ]},
       { label:"Chorus（後半）", start:45, end:52, lines:[
-        { start:46, tokens:[T("Whisper",1),T("words",2),T("of"),T("wisdom",3,",")] },
-        { start:49, tokens:[T("let",2),T("it"),T("be",1)] }
+        { start:46, tokens:[T("Whisper",1,"",46.0),T("words",2,"",47.0),T("of",0,"",47.5),T("wisdom",3,",",48.0)] },
+        { start:49, tokens:[T("let",2,"",49.0),T("it",0,"",49.5),T("be",1,"",50.1)] }
       ]},
       { label:"Verse 2（前半）", start:52, end:65, lines:[
-        { start:52, tokens:[T("And"),T("in"),T("my"),T("hour",2),T("of"),T("darkness",1)] },
-        { start:58, tokens:[T("she",3),T("is"),T("standing",1),T("right",3),T("in"),T("front",2),T("of"),T("me")] }
+        { start:52, tokens:[T("And",0,"",52.0),T("in",0,"",52.5),T("my",0,"",53.1),T("hour",2,"",53.6),T("of",0,"",54.2),T("darkness",1,"",54.8)] },
+        { start:58, tokens:[T("she",3,"",58.0),T("is",0,"",58.5),T("standing",1,"",59.1),T("right",3,"",60.2),T("in",0,"",60.8),T("front",2,"",61.3),T("of",0,"",61.9),T("me",0,"",62.4)] }
       ]}
     ]
   };
@@ -299,6 +306,11 @@
   function fmt(sec){
     sec = Math.max(0, Math.round(sec));
     return Math.floor(sec/60) + ":" + ("0"+(sec%60)).slice(-2);
+  }
+  function fmtT(sec){
+    sec = Math.max(0, sec || 0);
+    var m = Math.floor(sec/60), r = sec - m*60;
+    return m + ":" + (r < 10 ? "0" : "") + r.toFixed(1);
   }
   function normalize(s){
     return String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']/g,"");
@@ -338,8 +350,17 @@
         lyric.className = "lyric";
         line.tokens.forEach(function(tok){
           if (tok.b && tok.b <= state.level){
+            var marker = document.createElement("button");
+            marker.type = "button";
+            marker.className = "word-play";
+            marker.dataset.wordSeek = tok.t;
+            marker.textContent = "\u25B6";
+            marker.title = fmtT(tok.t) + " から再生";
+            marker.setAttribute("aria-label", "この空欄の箇所（" + fmtT(tok.t) + "）から再生");
+            lyric.appendChild(marker);
             var span = document.createElement("span");
             span.className = "blank";
+            span.dataset.t = tok.t;
             var width = Math.max(3.2, tok.w.length * 0.62 + 1.2);
             span.innerHTML =
               '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"' +
@@ -351,7 +372,15 @@
             lyric.appendChild(span);
             if (tok.p) lyric.appendChild(document.createTextNode(tok.p));
           } else {
-            lyric.appendChild(document.createTextNode(tok.w + tok.p));
+            var wb = document.createElement("button");
+            wb.type = "button";
+            wb.className = "word";
+            wb.dataset.wordSeek = tok.t;
+            wb.dataset.t = tok.t;
+            wb.textContent = tok.w + tok.p;
+            wb.title = fmtT(tok.t) + " から再生";
+            wb.setAttribute("aria-label", tok.w + "（" + fmtT(tok.t) + "）から再生");
+            lyric.appendChild(wb);
           }
           lyric.appendChild(document.createTextNode(" "));
         });
@@ -466,6 +495,10 @@
     var active = null;
     rows.forEach(function(r){ if (t >= +r.dataset.start) active = r; });
     rows.forEach(function(r){ r.classList.toggle("active", r === active); });
+    var wordEls = sectionsEl.querySelectorAll(".word, .blank");
+    var cur = null;
+    wordEls.forEach(function(el){ if (t >= +el.dataset.t) cur = el; });
+    wordEls.forEach(function(el){ el.classList.toggle("now", el === cur); });
     var cards = sectionsEl.querySelectorAll(".section");
     cards.forEach(function(c, i){
       var s = state.lesson.sections[i];
@@ -477,7 +510,11 @@
   sectionsEl.addEventListener("click", function(e){
     var btn = e.target.closest("button");
     if (!btn) return;
-    if (btn.dataset.play !== undefined) playSegment(+btn.dataset.play);
+    if (btn.dataset.wordSeek !== undefined){
+      state.segment = null;
+      seekAndPlay(+btn.dataset.wordSeek);
+    }
+    else if (btn.dataset.play !== undefined) playSegment(+btn.dataset.play);
     else if (btn.dataset.seek !== undefined){
       state.segment = null;
       seekAndPlay(+btn.dataset.seek);
@@ -605,6 +642,23 @@
       }
     });
     if (!sections.length) return null;
+    /* 単語時刻（0.1秒単位）を行開始時刻から音節数で配分する */
+    sections.forEach(function(sec){
+      sec.lines.forEach(function(line, li){
+        var lineEnd = li + 1 < sec.lines.length ? sec.lines[li+1].start : sec.end;
+        var weights = line.tokens.map(function(tok){
+          var g = tok.w.toLowerCase().match(/[aeiouy]+/g);
+          return Math.max(1, g ? g.length : 1);
+        });
+        var total = weights.reduce(function(a,b){ return a+b; }, 0);
+        var span = Math.min(Math.max(0, lineEnd - line.start), total * 0.55);
+        var acc = 0;
+        line.tokens.forEach(function(tok, ti){
+          tok.t = Math.round((line.start + span * acc / total) * 10) / 10;
+          acc += weights[ti];
+        });
+      });
+    });
     for (var i=0;i<sections.length-1;i++){
       if (sections[i].end > sections[i+1].start) sections[i].end = sections[i+1].start;
     }
