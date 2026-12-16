@@ -1,396 +1,672 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>英語歌詞ディクテーション教材 | Let It Be</title>
-<meta name="description" content="YouTube埋め込みとタイムスタンプを使い、英語歌詞の一部を白抜きして聞き取るディクテーション教材。テスト曲: The Beatles「Let It Be」。">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>英語歌詞ディクテーション教材｜Let It Be</title>
 <style>
-  :root{--bg:#f6f4ef;--card:#fff;--ink:#22201c;--muted:#6b675e;--accent:#b03a2e;--accent2:#1f5fa8;--ok:#1e7d46;--ng:#c0392b;--border:#e2ddd2}
+  :root{
+    --bg:#eceef1; --card:#ffffff; --ink:#171a20; --sub:#5b6270; --line:#d8dce3;
+    --accent:#b91c1c; --accent-ink:#ffffff; --amber:#b45309; --amber-bg:#fdf3e3;
+    --ok:#15803d; --ok-bg:#e7f6ec; --ng:#b91c1c; --ng-bg:#fdecec;
+    --chip:#eef0f4; --input-bg:#fbfbfc; --focus:#2563eb;
+    --shadow:0 1px 2px rgba(20,24,35,.06),0 8px 24px rgba(20,24,35,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1116; --card:#1a1e27; --ink:#eef0f4; --sub:#a3aab8; --line:#2c3242;
+      --accent:#e05252; --amber:#f0b35e; --amber-bg:#2b2113;
+      --ok:#4ade80; --ok-bg:#12291a; --ng:#f87171; --ng-bg:#33161a;
+      --chip:#242a38; --input-bg:#141821; --focus:#7aa5ff;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-  header{background:#22201c;color:#f6f4ef;padding:20px 16px}
-  header h1{margin:0;font-size:22px}
-  header p{margin:6px 0 0;color:#cfc9ba;font-size:14px}
-  main{max-width:960px;margin:0 auto;padding:16px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-  .video-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
-  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-  button{font:inherit;cursor:pointer;border:1px solid var(--border);background:#fff;border-radius:8px;padding:8px 14px}
-  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-  button.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
-  select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:6px}
-  label{font-size:14px;color:var(--muted)}
-  h2{font-size:18px;margin:0 0 10px}
-  h3{font-size:16px;margin:18px 0 6px}
-  .section-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-  .time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-  .line{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--border);font-size:18px;flex-wrap:wrap}
-  .line:last-child{border-bottom:none}
-  .seek{flex:none;font-size:12px;padding:3px 8px;color:var(--accent2);border-color:#c9d8ea}
-  .blank{width:7.5em;max-width:40vw;text-align:center;font-size:17px}
-  .blank.correct{border-color:var(--ok);background:#eaf6ef}
-  .blank.wrong{border-color:var(--ng);background:#fdecea}
-  .answer{color:var(--ng);font-size:14px;font-weight:bold}
-  .hint-letter{color:var(--accent2);font-size:13px}
-  #score{font-weight:bold;font-size:17px}
-  textarea{width:100%;min-height:120px;font:inherit;padding:8px;border:1px solid var(--border);border-radius:8px}
-  .wide{width:100%}
-  .note{font-size:13px;color:var(--muted)}
-  footer{max-width:960px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:13px}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.65; -webkit-text-size-adjust:100%;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+
+  header.top{margin-bottom:22px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0;font-weight:700;letter-spacing:.01em}
+  h1 .artist{display:block;font-family:inherit;font-size:clamp(1rem,2.4vw,1.3rem);font-weight:600;color:var(--sub);margin-top:8px;letter-spacing:.14em;text-transform:uppercase}
+  .lede{margin:14px 0 0;color:var(--sub);max-width:44em}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+  .steps li{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600}
+  .steps b{color:var(--accent);margin-right:6px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+  @media (max-width:880px){ .layout{grid-template-columns:minmax(0,1fr)} }
+
+  .player-col{position:sticky;top:16px}
+  @media (max-width:880px){ .player-col{position:static} }
+  .video-frame{background:#000;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:16/9}
+  .video-frame iframe{width:100%;height:100%;border:0;display:block}
+  .video-note{font-size:.82rem;color:var(--sub);margin:10px 2px 0}
+  .video-note a{color:var(--accent);font-weight:600}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-top:16px}
+  .panel h2{font-size:1rem;margin:0 0 10px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 20px}
+  .ctl-label{font-size:.78rem;font-weight:700;color:var(--sub);letter-spacing:.06em;margin-bottom:6px}
+  .seg{display:inline-flex;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;border-radius:8px;padding:7px 13px;min-height:36px;font-weight:600;font-size:.9rem;color:var(--sub)}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .toggle-btn{border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:7px 14px;min-height:40px;font-weight:600;font-size:.9rem;color:var(--sub)}
+  .toggle-btn[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+
+  .vocab{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:.92rem}
+  .vocab li{display:flex;gap:10px;align-items:baseline}
+  .vocab .w{font-family:Georgia,serif;font-weight:700;min-width:5.2em}
+  .vocab .m{color:var(--sub)}
+
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px 14px;margin-bottom:16px;transition:border-color .2s}
+  .section.playing{border-color:var(--amber)}
+  .section-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+  .section-head h2{font-size:1.02rem;margin:0;flex:1 1 auto}
+  .play-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:9px 16px;min-height:40px;font-size:.92rem}
+  .play-btn:hover{filter:brightness(1.08)}
+  .play-btn svg{flex:none}
+  .time-range{font-variant-numeric:tabular-nums;color:var(--sub);font-size:.88rem;font-weight:600}
+  .lines{margin:6px 0 4px}
+  .line{display:flex;gap:10px;align-items:baseline;padding:7px 10px;margin:0 -10px;border-radius:10px;transition:background .2s}
+  .line.active{background:var(--amber-bg)}
+  .line-time{flex:none;border:0;background:none;color:var(--sub);font-size:.8rem;font-variant-numeric:tabular-nums;font-weight:700;padding:8px 4px;min-height:36px;min-width:40px;text-align:right}
+  .line-time:hover{color:var(--accent);text-decoration:underline}
+  .lyric{font-family:Georgia,"Times New Roman",serif;font-size:1.22rem;line-height:2.1}
+  .blank{display:inline-block;vertical-align:baseline;margin:0 1px}
+  .blank input{
+    border:0;border-bottom:2px solid var(--sub);background:var(--input-bg);border-radius:6px 6px 0 0;
+    font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;text-align:center;padding:2px 4px;min-height:36px;
+  }
+  .blank input::placeholder{color:var(--sub);opacity:.75;font-size:.95rem;letter-spacing:.08em}
+  .blank.correct input{border-bottom-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+  .blank.wrong input{border-bottom-color:var(--ng);background:var(--ng-bg);color:var(--ng)}
+  .blank .fix{display:none;font-size:.8rem;font-family:inherit;color:var(--ng);font-weight:700;text-align:center;line-height:1.3}
+  .blank.wrong .fix{display:block}
+  .section-actions{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+  .ghost-btn{border:1px solid var(--line);background:transparent;border-radius:9px;padding:7px 13px;min-height:38px;font-size:.88rem;font-weight:600;color:var(--sub)}
+  .ghost-btn:hover{color:var(--ink);border-color:var(--sub)}
+  .section-result{font-size:.9rem;font-weight:700;align-self:center;margin-left:auto}
+
+  .scorebar{
+    position:sticky;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+    padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 12px;z-index:5;
+  }
+  .score-num{font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .score-sub{color:var(--sub);font-size:.85rem;display:block}
+  .progress{grid-column:1/-1;order:4;height:8px;background:var(--chip);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .35s}
+  .primary-btn{border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;min-height:42px}
+  @media (prefers-color-scheme: dark){ .primary-btn{background:var(--ink);color:#141821} }
+
+  .builder{margin-top:28px}
+  .builder p{color:var(--sub);font-size:.92rem;margin:6px 0 14px;max-width:46em}
+  .builder-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){ .builder-grid{grid-template-columns:1fr} }
+  .field label{display:block;font-size:.82rem;font-weight:700;color:var(--sub);margin-bottom:6px}
+  .field input[type="text"],.field textarea,.field select{
+    width:100%;border:1px solid var(--line);background:var(--input-bg);border-radius:10px;padding:10px 12px;min-height:42px;
+  }
+  .field textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;line-height:1.7;resize:vertical}
+  .field .hint{font-size:.8rem;color:var(--sub);margin-top:5px}
+  .builder-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .builder-msg{font-size:.9rem;font-weight:600}
+  .builder-msg.err{color:var(--ng)}
+  footer{margin-top:30px;color:var(--sub);font-size:.82rem}
+  @media print{
+    .player-col,.scorebar,.section-actions,.builder,footer,.steps{display:none!important}
+    .layout{grid-template-columns:1fr}
+    body{background:#fff}
+    .section{box-shadow:none;break-inside:avoid}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>英語歌詞ディクテーション教材</h1>
-  <p>テスト曲: The Beatles「Let It Be」— 区間を再生して、白抜きの単語を聞き取って入力しよう。</p>
-</header>
-<main>
-  <section class="card">
-    <div class="video-wrap">
-      <!-- 静的iframe: JSが読み込めなくても埋め込みプレーヤーが表示される -->
-      <iframe id="player" src="https://www.youtube.com/embed/CGj85pVzRJs?enablejsapi=1&amp;rel=0&amp;playsinline=1"
-        title="The Beatles - Let It Be (official video)"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<div class="wrap">
+  <header class="top">
+    <h1><span id="songTitle">Let It Be</span><span class="artist" id="songArtist">The Beatles</span></h1>
+    <p class="lede">公式ミュージックビデオを区間ごとに再生し、白抜きになった歌詞を聴き取って入力するディクテーション教材です。区間は自動で止まり、ループ再生や速度変更もできます。</p>
+    <ol class="steps">
+      <li><b>1</b>区間を再生する</li>
+      <li><b>2</b>空欄に聴き取った単語を入力する</li>
+      <li><b>3</b>答え合わせで採点する</li>
+    </ol>
+  </header>
+
+  <div class="layout">
+    <div class="player-col">
+      <div class="video-frame">
+        <iframe id="ytPlayer" title="YouTube 動画プレーヤー"
+          src="https://www.youtube.com/embed/CGj85pVzRJs?enablejsapi=1&amp;rel=0&amp;playsinline=1"
+          allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p class="video-note">動画：The Beatles 公式チャンネル「Let It Be (Official Music Video)」
+        <a href="https://www.youtube.com/watch?v=CGj85pVzRJs" target="_blank" rel="noopener">YouTube で開く</a></p>
+
+      <div class="panel">
+        <h2>学習設定</h2>
+        <div class="controls">
+          <div>
+            <div class="ctl-label">難易度（空欄の数）</div>
+            <div class="seg" id="difficultySeg" role="group" aria-label="難易度">
+              <button type="button" data-level="1" aria-pressed="false">やさしい</button>
+              <button type="button" data-level="2" aria-pressed="true">ふつう</button>
+              <button type="button" data-level="3" aria-pressed="false">むずかしい</button>
+            </div>
+          </div>
+          <div>
+            <div class="ctl-label">再生速度</div>
+            <div class="seg" id="speedSeg" role="group" aria-label="再生速度">
+              <button type="button" data-rate="0.75" aria-pressed="false">0.75×</button>
+              <button type="button" data-rate="1" aria-pressed="true">1×</button>
+              <button type="button" data-rate="1.25" aria-pressed="false">1.25×</button>
+            </div>
+          </div>
+          <div>
+            <div class="ctl-label">区間ループ</div>
+            <button type="button" class="toggle-btn" id="loopToggle" aria-pressed="false">ループ OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="vocabPanel">
+        <h2>キーワード</h2>
+        <ul class="vocab">
+          <li><span class="w">trouble</span><span class="m">悩み、困難</span></li>
+          <li><span class="w">wisdom</span><span class="m">知恵</span></li>
+          <li><span class="w">darkness</span><span class="m">暗闇</span></li>
+          <li><span class="w">whisper</span><span class="m">ささやく</span></li>
+          <li><span class="w">let it be</span><span class="m">そのままにしておく、なすがままに</span></li>
+        </ul>
+      </div>
     </div>
-    <div class="controls">
-      <label>再生速度
-        <select id="speed">
-          <option value="0.5">0.5x</option>
-          <option value="0.75">0.75x</option>
-          <option value="1" selected>1.0x</option>
-          <option value="1.25">1.25x</option>
+
+    <div>
+      <main id="sections" aria-label="ディクテーション問題"></main>
+      <div class="scorebar">
+        <div>
+          <span class="score-num" id="scoreNum">0 / 0</span>
+          <span class="score-sub" id="scoreSub">入力済み 0 問</span>
+        </div>
+        <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+        <button type="button" class="ghost-btn" id="resetBtn">リセット</button>
+        <button type="button" class="primary-btn" id="checkAllBtn">答え合わせ</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel builder" aria-label="教材を作る">
+    <h2>別の曲で教材を作る</h2>
+    <p>YouTube の URL と歌詞を貼り付けると、タイムスタンプ付きの白抜き問題を自動生成します。歌詞は1行ずつ、行頭に <code>[0:13]</code> の形式で開始時刻を書けます。空行で区間（セクション）を分けます。時刻を省略した行は8秒間隔で割り当てます。</p>
+    <div class="builder-grid">
+      <div class="field">
+        <label for="customUrl">YouTube URL または動画ID</label>
+        <input type="text" id="customUrl" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="customTitle">曲名（任意）</label>
+        <input type="text" id="customTitle" placeholder="例：My Song — Artist" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="customEvery">空欄の間隔</label>
+        <select id="customEvery">
+          <option value="3">3語ごとに1つ</option>
+          <option value="4" selected>4語ごとに1つ</option>
+          <option value="5">5語ごとに1つ</option>
+          <option value="6">6語ごとに1つ</option>
         </select>
-      </label>
-      <button id="loopBtn" type="button" aria-pressed="false">区間ループ: OFF</button>
-      <label>難易度
-        <select id="difficulty">
-          <option value="easy">やさしい（空欄少なめ）</option>
-          <option value="normal" selected>ふつう</option>
-          <option value="hard">むずかしい（空欄多め）</option>
-        </select>
-      </label>
-      <button id="hintBtn" type="button">頭文字ヒント</button>
-    </div>
-    <p class="note">区間の「▶ 再生」を押すと、その区間の頭から再生し、終わりで自動停止します。各行の時刻ボタンでその行の頭出しもできます。タイムスタンプは概算です。</p>
-  </section>
-
-  <section class="card" id="quizCard">
-    <h2 id="quizTitle">問題（冒頭部分の抜粋）</h2>
-    <div id="sections">
-      <!-- 静的表示: JS無効でも歌詞（白抜き付き）が見える。JS有効時は同じ内容を再描画する -->
-      <div class="section">
-        <div class="section-head"><h3>Verse 1</h3><span class="time">0:12–0:42</span></div>
-        <div class="line"><span>When I find myself in times of</span> <input class="blank" type="text" aria-label="空欄"> <span>,</span></div>
-        <div class="line"><span>Mother Mary</span> <input class="blank" type="text" aria-label="空欄"> <span>to me</span></div>
-        <div class="line"><span>Speaking words of</span> <input class="blank" type="text" aria-label="空欄"> <span>, let it be</span></div>
+        <div class="hint">難易度ボタンで空欄の数はさらに増減します。</div>
       </div>
-      <div class="section">
-        <div class="section-head"><h3>Chorus</h3><span class="time">0:42–1:02</span></div>
-        <div class="line"><span>Let it be, let it be,</span></div>
-        <div class="line"><span>let it be, let it</span> <input class="blank" type="text" aria-label="空欄"></div>
-        <div class="line"><span>Whisper words of wisdom, let it be</span></div>
-      </div>
-      <div class="section">
-        <div class="section-head"><h3>Verse 2（前半）</h3><span class="time">1:02–1:22</span></div>
-        <div class="line"><span>And in my hour of</span> <input class="blank" type="text" aria-label="空欄"> <span>,</span></div>
-        <div class="line"><span>she is standing</span> <input class="blank" type="text" aria-label="空欄"> <span>in front of me</span></div>
+      <div class="field">
+        <label for="customLyrics">歌詞（行頭に [分:秒]）</label>
+        <textarea id="customLyrics" rows="7" placeholder="[0:12] first line of the song&#10;[0:18] second line of the song&#10;&#10;[0:30] next section starts here"></textarea>
       </div>
     </div>
-    <div class="controls">
-      <button id="checkBtn" class="primary" type="button">採点する</button>
-      <button id="answerBtn" type="button">答えを見る</button>
-      <button id="resetBtn" type="button">入力を消す</button>
-      <span id="score" role="status"></span>
-    </div>
-    <p class="note">大文字・小文字や前後の空白は採点に影響しません。</p>
-  </section>
-
-  <section class="card">
-    <h2>別の曲で問題を作る</h2>
-    <p class="note">YouTube URLと、行頭に <code>[分:秒]</code> を付けた歌詞を貼り付けると、白抜き問題を生成します。区切り行（空行）で区間が分かれます。歌詞は手元のものを貼ってください（このページには保存されません）。</p>
-    <p><input id="genUrl" class="wide" type="text" placeholder="YouTube URL（例: https://www.youtube.com/watch?v=...）"></p>
-    <p><textarea id="genLyrics" placeholder="[0:12] When I find myself in times of trouble&#10;[0:20] Mother Mary comes to me"></textarea></p>
-    <div class="controls">
-      <button id="genBtn" class="primary" type="button">問題を生成する</button>
-      <button id="restoreBtn" type="button">テスト曲に戻す</button>
+    <div class="builder-actions">
+      <button type="button" class="primary-btn" id="generateBtn">この内容で教材を作る</button>
+      <button type="button" class="ghost-btn" id="restoreBtn">Let It Be に戻す</button>
+      <span class="builder-msg" id="builderMsg" role="status"></span>
     </div>
   </section>
-</main>
-<footer>
-  <p>動画はYouTubeの埋め込み機能で表示しています。テスト教材の歌詞は学習用の短い抜粋です。</p>
-</footer>
 
+  <footer>
+    テスト教材は著作権に配慮して冒頭部分の抜粋としています。全曲分を扱う場合は、上記の作成機能に手元の歌詞を貼り付けて生成してください。動画は YouTube の埋め込み機能で再生されます。
+  </footer>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-"use strict";
-/* ===== データ（短い抜粋のみ） =====
-   blanks: 難易度ごとに空欄にする単語インデックス（0始まり、句読点は単語に含めない） */
-var TEST_SONG = {
-  title: "問題（冒頭部分の抜粋）",
-  videoId: "CGj85pVzRJs",
-  sections: [
-    { name: "Verse 1", start: 12, end: 42, lines: [
-      { t: 12, text: "When I find myself in times of trouble,", blanks: { easy: [7], normal: [4, 7], hard: [2, 4, 6, 7] } },
-      { t: 20, text: "Mother Mary comes to me", blanks: { easy: [2], normal: [1, 2], hard: [0, 2, 4] } },
-      { t: 27, text: "Speaking words of wisdom, let it be", blanks: { easy: [3], normal: [1, 3], hard: [0, 2, 3, 5] } }
-    ]},
-    { name: "Chorus", start: 42, end: 62, lines: [
-      { t: 42, text: "Let it be, let it be,", blanks: { easy: [], normal: [4], hard: [1, 4] } },
-      { t: 48, text: "let it be, let it be", blanks: { easy: [5], normal: [2, 5], hard: [1, 2, 5] } },
-      { t: 54, text: "Whisper words of wisdom, let it be", blanks: { easy: [3], normal: [0, 3], hard: [0, 2, 3, 6] } }
-    ]},
-    { name: "Verse 2（前半）", start: 62, end: 82, lines: [
-      { t: 62, text: "And in my hour of darkness,", blanks: { easy: [5], normal: [3, 5], hard: [1, 3, 5] } },
-      { t: 70, text: "she is standing right in front of me", blanks: { easy: [3], normal: [2, 3], hard: [0, 2, 4, 6] } }
-    ]}
-  ]
-};
+(function(){
+  "use strict";
 
-var state = { song: TEST_SONG, difficulty: "normal", loop: false, currentSection: null, player: null, playerReady: false, timer: null };
+  /* ---------- テスト教材データ（冒頭の抜粋） ----------
+     token: {w:単語, p:後続の句読点, b:この難易度以上で空欄化} */
+  function T(w,b,p){ return {w:w, b:b||0, p:p||""}; }
+  var SAMPLE = {
+    videoId:"CGj85pVzRJs", title:"Let It Be", artist:"The Beatles",
+    sections:[
+      { label:"Verse 1（前半）", start:12, end:25, lines:[
+        { start:12, tokens:[T("When"),T("I"),T("find",2),T("myself",3),T("in"),T("times",2),T("of"),T("trouble",1,",")] },
+        { start:18, tokens:[T("Mother",1),T("Mary",2),T("comes",3),T("to"),T("me")] }
+      ]},
+      { label:"Verse 1（後半）", start:25, end:38, lines:[
+        { start:25, tokens:[T("Speaking",2),T("words",3),T("of"),T("wisdom",1,",")] },
+        { start:31, tokens:[T("let",3),T("it"),T("be",2)] }
+      ]},
+      { label:"Chorus（後半）", start:45, end:52, lines:[
+        { start:46, tokens:[T("Whisper",1),T("words",2),T("of"),T("wisdom",3,",")] },
+        { start:49, tokens:[T("let",2),T("it"),T("be",1)] }
+      ]},
+      { label:"Verse 2（前半）", start:52, end:65, lines:[
+        { start:52, tokens:[T("And"),T("in"),T("my"),T("hour",2),T("of"),T("darkness",1)] },
+        { start:58, tokens:[T("she",3),T("is"),T("standing",1),T("right",3),T("in"),T("front",2),T("of"),T("me")] }
+      ]}
+    ]
+  };
+  /* 注: 上記セクションの時刻は公式MV（アルバム版 4:03）の構成
+     Intro 0:00–0:13 / Verse 1 0:13–0:38 / Chorus 0:38–0:52 /
+     Verse 2 0:52–1:18 に基づく概算で、行の時刻は目安。 */
 
-function fmt(sec) {
-  sec = Math.max(0, Math.round(sec));
-  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
-}
-function splitWords(text) {
-  // 単語と句読点を分ける: "trouble," -> ["trouble", ","]
-  return text.split(/\s+/).map(function (tok) {
-    var m = tok.match(/^([A-Za-z']+)([^A-Za-z']*)$/);
-    return m ? { word: m[1], suffix: m[2] } : { word: tok, suffix: "" };
-  });
-}
-function autoBlanks(words, difficulty) {
-  var step = difficulty === "easy" ? 5 : difficulty === "hard" ? 2 : 3;
-  var out = [];
-  words.forEach(function (w, i) {
-    if (w.word.length >= 3 && (i + 1) % step === 0) out.push(i);
-  });
-  if (!out.length) { // 短い行でも最低1つ
-    for (var i = words.length - 1; i >= 0; i--) if (words[i].word.length >= 3) { out.push(i); break; }
+  var state = {
+    lesson: SAMPLE,
+    level: 2,
+    loop: false,
+    rate: 1,
+    player: null,
+    playerReady: false,
+    segment: null,      // {start,end} 区間再生中
+    hintOn: {},         // sectionIndex -> bool
+    checked: false
+  };
+
+  var sectionsEl = document.getElementById("sections");
+  var scoreNum = document.getElementById("scoreNum");
+  var scoreSub = document.getElementById("scoreSub");
+  var progressFill = document.getElementById("progressFill");
+
+  function fmt(sec){
+    sec = Math.max(0, Math.round(sec));
+    return Math.floor(sec/60) + ":" + ("0"+(sec%60)).slice(-2);
   }
-  return out;
-}
-
-/* ===== 描画 ===== */
-function render() {
-  var wrap = document.getElementById("sections");
-  document.getElementById("quizTitle").textContent = state.song.title;
-  document.getElementById("score").textContent = "";
-  wrap.innerHTML = "";
-  state.song.sections.forEach(function (sec, si) {
-    var div = document.createElement("div");
-    div.className = "section";
-    var head = document.createElement("div");
-    head.className = "section-head";
-    var h = document.createElement("h3");
-    h.textContent = sec.name + " ";
-    var time = document.createElement("span");
-    time.className = "time";
-    time.textContent = fmt(sec.start) + "–" + fmt(sec.end);
-    h.appendChild(time);
-    var play = document.createElement("button");
-    play.type = "button";
-    play.className = "primary";
-    play.textContent = "▶ この区間を再生";
-    play.addEventListener("click", function () { playSection(si); });
-    head.appendChild(h);
-    head.appendChild(play);
-    div.appendChild(head);
-
-    sec.lines.forEach(function (line) {
-      var words = splitWords(line.text);
-      var blanks = line.blanks ? (line.blanks[state.difficulty] || []) : autoBlanks(words, state.difficulty);
-      var row = document.createElement("div");
-      row.className = "line";
-      var seek = document.createElement("button");
-      seek.type = "button";
-      seek.className = "seek";
-      seek.textContent = "▶ " + fmt(line.t);
-      seek.title = "この行の頭から再生";
-      seek.addEventListener("click", function () { seekPlay(line.t, sec); });
-      row.appendChild(seek);
-      words.forEach(function (w, wi) {
-        if (blanks.indexOf(wi) >= 0) {
-          var input = document.createElement("input");
-          input.type = "text";
-          input.className = "blank";
-          input.dataset.answer = w.word;
-          input.setAttribute("aria-label", "空欄（" + w.word.length + "文字）");
-          input.autocomplete = "off";
-          input.spellcheck = false;
-          row.appendChild(input);
-          var hint = document.createElement("span");
-          hint.className = "hint-letter";
-          hint.hidden = true;
-          hint.textContent = "(" + w.word.charAt(0) + "…)";
-          row.appendChild(hint);
-          if (w.suffix) row.appendChild(document.createTextNode(w.suffix + " "));
-        } else {
-          row.appendChild(document.createTextNode(w.word + w.suffix + " "));
-        }
-      });
-      div.appendChild(row);
+  function normalize(s){
+    return String(s||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']/g,"");
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
-    wrap.appendChild(div);
-  });
-}
+  }
 
-/* ===== YouTube IFrame API ===== */
-function onYouTubeIframeAPIReady() {
-  state.player = new YT.Player("player", {
-    events: {
-      onReady: function () {
-        state.playerReady = true;
-        applySpeed();
+  /* ---------- 問題の描画 ---------- */
+  function render(){
+    sectionsEl.innerHTML = "";
+    state.checked = false;
+    state.lesson.sections.forEach(function(sec, si){
+      var card = document.createElement("section");
+      card.className = "section";
+      card.dataset.index = si;
+
+      var head = document.createElement("div");
+      head.className = "section-head";
+      head.innerHTML =
+        '<h2>' + esc(sec.label) + '</h2>' +
+        '<span class="time-range">' + fmt(sec.start) + " – " + fmt(sec.end) + '</span>' +
+        '<button type="button" class="play-btn" data-play="' + si + '" aria-label="' + esc(sec.label) + 'を再生">' +
+          '<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.5v11l10-5.5z" fill="currentColor"/></svg>' +
+          'この区間を再生</button>';
+      card.appendChild(head);
+
+      var lines = document.createElement("div");
+      lines.className = "lines";
+      sec.lines.forEach(function(line){
+        var row = document.createElement("div");
+        row.className = "line";
+        row.dataset.start = line.start;
+        var lyric = document.createElement("div");
+        lyric.className = "lyric";
+        line.tokens.forEach(function(tok){
+          if (tok.b && tok.b <= state.level){
+            var span = document.createElement("span");
+            span.className = "blank";
+            var width = Math.max(3.2, tok.w.length * 0.62 + 1.2);
+            span.innerHTML =
+              '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"' +
+              ' style="width:' + width.toFixed(1) + 'ch"' +
+              ' data-answer="' + esc(tok.w) + '" data-section="' + si + '"' +
+              ' aria-label="空欄（' + tok.w.length + '文字）" placeholder="' +
+              (state.hintOn[si] ? esc(tok.w.charAt(0)) + "…" : "") + '" />' +
+              '<span class="fix"></span>';
+            lyric.appendChild(span);
+            if (tok.p) lyric.appendChild(document.createTextNode(tok.p));
+          } else {
+            lyric.appendChild(document.createTextNode(tok.w + tok.p));
+          }
+          lyric.appendChild(document.createTextNode(" "));
+        });
+        row.innerHTML = '<button type="button" class="line-time" data-seek="' + line.start +
+          '" aria-label="' + fmt(line.start) + 'から再生">' + fmt(line.start) + '</button>';
+        row.appendChild(lyric);
+        lines.appendChild(row);
+      });
+      card.appendChild(lines);
+
+      var actions = document.createElement("div");
+      actions.className = "section-actions";
+      actions.innerHTML =
+        '<button type="button" class="ghost-btn" data-hint="' + si + '">頭文字ヒント</button>' +
+        '<button type="button" class="ghost-btn" data-check="' + si + '">この区間を採点</button>' +
+        '<button type="button" class="ghost-btn" data-reveal="' + si + '">答えを見る</button>' +
+        '<span class="section-result" id="result-' + si + '"></span>';
+      card.appendChild(actions);
+      sectionsEl.appendChild(card);
+    });
+    updateScore(false);
+  }
+
+  function allBlanks(){ return Array.prototype.slice.call(sectionsEl.querySelectorAll(".blank input")); }
+
+  function updateScore(showCorrect){
+    var inputs = allBlanks();
+    var answered = inputs.filter(function(i){ return i.value.trim() !== ""; }).length;
+    var correct = inputs.filter(function(i){
+      return i.parentNode.classList.contains("correct");
+    }).length;
+    if (showCorrect || state.checked){
+      scoreNum.textContent = correct + " / " + inputs.length + " 正解";
+      scoreSub.textContent = "入力済み " + answered + " 問";
+      progressFill.style.width = inputs.length ? (correct/inputs.length*100) + "%" : "0";
+    } else {
+      scoreNum.textContent = answered + " / " + inputs.length + " 入力済み";
+      scoreSub.textContent = "答え合わせで採点します";
+      progressFill.style.width = inputs.length ? (answered/inputs.length*100) + "%" : "0";
+    }
+  }
+
+  function grade(input){
+    var ok = normalize(input.value) === normalize(input.dataset.answer) && input.value.trim() !== "";
+    var wrap = input.parentNode;
+    wrap.classList.toggle("correct", ok);
+    wrap.classList.toggle("wrong", !ok);
+    wrap.querySelector(".fix").textContent = ok ? "" : "答え: " + input.dataset.answer;
+    return ok;
+  }
+
+  function checkSection(si){
+    var inputs = allBlanks().filter(function(i){ return +i.dataset.section === si; });
+    var ok = inputs.filter(grade).length;
+    var el = document.getElementById("result-" + si);
+    if (el) el.textContent = ok + " / " + inputs.length + " 正解";
+    state.checked = true;
+    updateScore(true);
+  }
+
+  /* ---------- YouTube プレーヤー ---------- */
+  function onPlayerReady(){
+    state.playerReady = true;
+    try { state.player.setPlaybackRate(state.rate); } catch(e){}
+  }
+  window.onYouTubeIframeAPIReady = function(){
+    state.player = new YT.Player("ytPlayer", { events:{ onReady:onPlayerReady } });
+  };
+  /* API が既に読み込まれている場合の保険 */
+  if (window.YT && window.YT.Player && !state.player){
+    state.player = new YT.Player("ytPlayer", { events:{ onReady:onPlayerReady } });
+  }
+
+  function seekAndPlay(sec){
+    if (state.playerReady && state.player.seekTo){
+      state.player.seekTo(sec, true);
+      state.player.playVideo();
+    } else {
+      /* API 未接続時は埋め込みURLの開始時刻で読み直す */
+      var f = document.getElementById("ytPlayer");
+      f.src = "https://www.youtube.com/embed/" + state.lesson.videoId +
+        "?enablejsapi=1&rel=0&playsinline=1&autoplay=1&start=" + Math.floor(sec);
+      if (window.YT && window.YT.Player){
+        state.player = new YT.Player("ytPlayer", { events:{ onReady:onPlayerReady } });
       }
     }
-  });
-}
-window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
-(function loadApi() {
-  var s = document.createElement("script");
-  s.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(s);
-})();
-
-function applySpeed() {
-  if (state.playerReady) state.player.setPlaybackRate(parseFloat(document.getElementById("speed").value));
-}
-function seekPlay(t, sec) {
-  state.currentSection = sec || null;
-  if (state.playerReady) {
-    state.player.seekTo(t, true);
-    state.player.playVideo();
-    watchSectionEnd();
-  } else {
-    // API未接続時は埋め込みURLのstartパラメータでその場再生
-    var f = document.getElementById("player");
-    f.src = "https://www.youtube.com/embed/" + state.song.videoId +
-      "?enablejsapi=1&rel=0&playsinline=1&autoplay=1&start=" + Math.floor(t) +
-      (sec ? "&end=" + Math.floor(sec.end) : "");
   }
-}
-function playSection(si) {
-  var sec = state.song.sections[si];
-  seekPlay(sec.start, sec);
-}
-function watchSectionEnd() {
-  clearInterval(state.timer);
-  state.timer = setInterval(function () {
-    if (!state.playerReady || !state.currentSection) return;
-    var now = state.player.getCurrentTime();
-    if (now >= state.currentSection.end) {
-      if (state.loop) {
-        state.player.seekTo(state.currentSection.start, true);
+
+  function playSegment(si){
+    var sec = state.lesson.sections[si];
+    state.segment = { start:sec.start, end:sec.end, index:si };
+    seekAndPlay(sec.start);
+  }
+
+  /* 再生位置の監視：区間の終端で停止／ループ、現在の行を強調 */
+  setInterval(function(){
+    if (!state.playerReady || !state.player.getCurrentTime) return;
+    var t;
+    try { t = state.player.getCurrentTime(); } catch(e){ return; }
+    if (typeof t !== "number") return;
+
+    if (state.segment && t >= state.segment.end){
+      if (state.loop){
+        state.player.seekTo(state.segment.start, true);
         state.player.playVideo();
       } else {
         state.player.pauseVideo();
-        clearInterval(state.timer);
+        state.segment = null;
       }
     }
-  }, 250);
-}
-
-/* ===== 採点 ===== */
-function normalize(s) { return s.trim().toLowerCase().replace(/[’]/g, "'"); }
-function grade(showAnswers) {
-  var inputs = document.querySelectorAll("#sections .blank");
-  var correct = 0;
-  inputs.forEach(function (input) {
-    var ok = normalize(input.value) === normalize(input.dataset.answer);
-    input.classList.toggle("correct", ok);
-    input.classList.toggle("wrong", !ok);
-    if (ok) correct++;
-    var next = input.nextElementSibling;
-    // 既存の答え表示を消す
-    var row = input.parentNode;
-    row.querySelectorAll(".answer").forEach(function (a) { if (a.dataset.for === input.dataset.answer && a.previousElementSibling === input) a.remove(); });
-    if (showAnswers && !ok) {
-      var span = document.createElement("span");
-      span.className = "answer";
-      span.dataset.for = input.dataset.answer;
-      span.textContent = "→ " + input.dataset.answer;
-      input.after(span);
-    }
-  });
-  document.getElementById("score").textContent =
-    inputs.length ? correct + " / " + inputs.length + " 正解" : "";
-}
-
-/* ===== 問題生成 ===== */
-function parseVideoId(url) {
-  var m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-function generate() {
-  var id = parseVideoId(document.getElementById("genUrl").value.trim());
-  var raw = document.getElementById("genLyrics").value.trim();
-  if (!id) { alert("YouTube URLから動画IDを読み取れませんでした。"); return; }
-  if (!raw) { alert("タイムスタンプ付き歌詞を貼り付けてください。"); return; }
-  var sections = [];
-  raw.split(/\n\s*\n/).forEach(function (block, bi) {
-    var lines = [];
-    block.split(/\n/).forEach(function (row) {
-      var m = row.match(/^\[(\d+):(\d{1,2})\]\s*(.+)$/);
-      if (m) lines.push({ t: (+m[1]) * 60 + (+m[2]), text: m[3].trim() });
+    var rows = sectionsEl.querySelectorAll(".line");
+    var active = null;
+    rows.forEach(function(r){ if (t >= +r.dataset.start) active = r; });
+    rows.forEach(function(r){ r.classList.toggle("active", r === active); });
+    var cards = sectionsEl.querySelectorAll(".section");
+    cards.forEach(function(c, i){
+      var s = state.lesson.sections[i];
+      c.classList.toggle("playing", !!s && t >= s.start && t < s.end);
     });
-    if (lines.length) {
-      sections.push({
-        name: "区間 " + (bi + 1),
-        start: lines[0].t,
-        end: lines[lines.length - 1].t + 10,
-        lines: lines
-      });
+  }, 250);
+
+  /* ---------- 操作 ---------- */
+  sectionsEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.play !== undefined) playSegment(+btn.dataset.play);
+    else if (btn.dataset.seek !== undefined){
+      state.segment = null;
+      seekAndPlay(+btn.dataset.seek);
+    }
+    else if (btn.dataset.check !== undefined) checkSection(+btn.dataset.check);
+    else if (btn.dataset.hint !== undefined){
+      var si = +btn.dataset.hint;
+      state.hintOn[si] = !state.hintOn[si];
+      allBlanks().filter(function(i){ return +i.dataset.section === si; })
+        .forEach(function(i){
+          i.placeholder = state.hintOn[si] ? i.dataset.answer.charAt(0) + "…" : "";
+        });
+    }
+    else if (btn.dataset.reveal !== undefined){
+      var sj = +btn.dataset.reveal;
+      allBlanks().filter(function(i){ return +i.dataset.section === sj; })
+        .forEach(function(i){
+          i.value = i.dataset.answer;
+          i.parentNode.classList.remove("wrong");
+          i.parentNode.classList.add("correct");
+          i.parentNode.querySelector(".fix").textContent = "";
+        });
+      updateScore(state.checked);
     }
   });
-  if (!sections.length) { alert("[分:秒] 歌詞 の形式の行が見つかりませんでした。"); return; }
-  // 次区間の開始で終了時刻を補正
-  for (var i = 0; i < sections.length - 1; i++) {
-    if (sections[i].end > sections[i + 1].start) sections[i].end = sections[i + 1].start;
+
+  sectionsEl.addEventListener("input", function(e){
+    if (e.target.matches(".blank input")){
+      e.target.parentNode.classList.remove("correct","wrong");
+      e.target.parentNode.querySelector(".fix").textContent = "";
+      updateScore(false);
+    }
+  });
+  sectionsEl.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && e.target.matches(".blank input")){
+      e.preventDefault();
+      var inputs = allBlanks();
+      var next = inputs[inputs.indexOf(e.target) + 1];
+      if (next) next.focus();
+    }
+  });
+
+  document.getElementById("checkAllBtn").addEventListener("click", function(){
+    state.lesson.sections.forEach(function(_, si){ checkSection(si); });
+    var inputs = allBlanks();
+    var ok = inputs.filter(function(i){ return i.parentNode.classList.contains("correct"); }).length;
+    scoreSub.textContent = ok === inputs.length && inputs.length
+      ? "全問正解です。難易度を上げてみましょう。"
+      : "間違えた空欄は答えを表示しています。もう一度聴いてみましょう。";
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    state.hintOn = {};
+    render();
+  });
+
+  function segWire(id, attr, fn){
+    var seg = document.getElementById(id);
+    seg.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      seg.querySelectorAll("button").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      fn(btn.dataset[attr]);
+    });
   }
-  state.song = { title: "生成した問題", videoId: id, sections: sections };
-  state.currentSection = null;
-  var f = document.getElementById("player");
-  f.src = "https://www.youtube.com/embed/" + id + "?enablejsapi=1&rel=0&playsinline=1";
-  state.playerReady = false;
-  if (window.YT && YT.Player) onYouTubeIframeAPIReady();
-  render();
-  document.getElementById("quizCard").scrollIntoView({ behavior: "smooth" });
-}
+  segWire("difficultySeg","level",function(v){
+    state.level = +v;
+    render();
+  });
+  segWire("speedSeg","rate",function(v){
+    state.rate = +v;
+    if (state.playerReady && state.player.setPlaybackRate){
+      try { state.player.setPlaybackRate(state.rate); } catch(e){}
+    }
+  });
 
-/* ===== イベント ===== */
-document.getElementById("difficulty").addEventListener("change", function (e) {
-  state.difficulty = e.target.value;
-  render();
-});
-document.getElementById("speed").addEventListener("change", applySpeed);
-document.getElementById("loopBtn").addEventListener("click", function () {
-  state.loop = !state.loop;
-  this.textContent = "区間ループ: " + (state.loop ? "ON" : "OFF");
-  this.classList.toggle("active", state.loop);
-  this.setAttribute("aria-pressed", String(state.loop));
-  if (state.loop) watchSectionEnd();
-});
-document.getElementById("hintBtn").addEventListener("click", function () {
-  document.querySelectorAll(".hint-letter").forEach(function (h) { h.hidden = !h.hidden; });
-});
-document.getElementById("checkBtn").addEventListener("click", function () { grade(false); });
-document.getElementById("answerBtn").addEventListener("click", function () { grade(true); });
-document.getElementById("resetBtn").addEventListener("click", render);
-document.getElementById("genBtn").addEventListener("click", generate);
-document.getElementById("restoreBtn").addEventListener("click", function () {
-  state.song = TEST_SONG;
-  state.currentSection = null;
-  var f = document.getElementById("player");
-  f.src = "https://www.youtube.com/embed/" + TEST_SONG.videoId + "?enablejsapi=1&rel=0&playsinline=1";
-  state.playerReady = false;
-  if (window.YT && YT.Player) onYouTubeIframeAPIReady();
-  render();
-});
+  var loopToggle = document.getElementById("loopToggle");
+  loopToggle.addEventListener("click", function(){
+    state.loop = !state.loop;
+    loopToggle.setAttribute("aria-pressed", state.loop ? "true" : "false");
+    loopToggle.textContent = state.loop ? "ループ ON" : "ループ OFF";
+  });
 
-render();
+  /* ---------- 教材ジェネレーター ---------- */
+  var builderMsg = document.getElementById("builderMsg");
+  function parseVideoId(s){
+    s = String(s||"").trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    var m = s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  var STOP = {the:1,a:1,an:1,and:1,or:1,but:1,if:1,of:1,to:1,in:1,on:1,at:1,for:1,with:1,is:1,are:1,was:1,were:1,it:1,i:1,you:1,he:1,she:1,we:1,they:1,my:1,your:1,me:1,be:1,do:1,so:1,as:1,by:1};
+
+  function buildLesson(videoId, title, text, every){
+    var blocks = text.split(/\n\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+    if (!blocks.length) return null;
+    var autoTime = 0, counter = 0, sections = [];
+    blocks.forEach(function(block, bi){
+      var lines = [];
+      block.split("\n").map(function(l){ return l.trim(); }).filter(Boolean).forEach(function(raw){
+        var start = null;
+        var m = raw.match(/^\[(\d+):(\d{1,2})\]\s*/);
+        if (m){ start = (+m[1])*60 + (+m[2]); raw = raw.slice(m[0].length); }
+        if (start === null) start = autoTime;
+        autoTime = start + 8;
+        var tokens = raw.split(/\s+/).filter(Boolean).map(function(word){
+          var p = "";
+          var pm = word.match(/([,.!?;:]+)$/);
+          if (pm){ p = pm[1]; word = word.slice(0, -p.length); }
+          var clean = normalize(word);
+          var b = 0;
+          if (clean.length > 2 && !STOP[clean]){
+            counter++;
+            if (counter % every === 0) b = 2;            /* ふつうで空欄 */
+            else if (counter % every === Math.floor(every/2)) b = 3; /* むずかしいで追加 */
+            else if (counter % (every*2) === 0) b = 1;
+          }
+          return { w:word, p:p, b:b };
+        });
+        if (tokens.length) lines.push({ start:start, tokens:tokens });
+      });
+      if (lines.length){
+        sections.push({ label:"Section " + (bi+1), start:lines[0].start, end:lines[lines.length-1].start + 8, lines:lines });
+      }
+    });
+    if (!sections.length) return null;
+    for (var i=0;i<sections.length-1;i++){
+      if (sections[i].end > sections[i+1].start) sections[i].end = sections[i+1].start;
+    }
+    return { videoId:videoId, title:title || "Custom Lesson", artist:"", sections:sections };
+  }
+
+  function loadLesson(lesson){
+    state.lesson = lesson;
+    state.segment = null;
+    state.hintOn = {};
+    document.getElementById("songTitle").textContent = lesson.title;
+    document.getElementById("songArtist").textContent = lesson.artist || "";
+    document.getElementById("vocabPanel").style.display = lesson.artist ? "" : "none";
+    var f = document.getElementById("ytPlayer");
+    if (state.playerReady && state.player.loadVideoById){
+      state.player.loadVideoById(lesson.videoId);
+      state.player.pauseVideo();
+    } else {
+      f.src = "https://www.youtube.com/embed/" + lesson.videoId + "?enablejsapi=1&rel=0&playsinline=1";
+      state.playerReady = false;
+      if (window.YT && window.YT.Player){
+        state.player = new YT.Player("ytPlayer", { events:{ onReady:onPlayerReady } });
+      }
+    }
+    render();
+  }
+
+  document.getElementById("generateBtn").addEventListener("click", function(){
+    var videoId = parseVideoId(document.getElementById("customUrl").value);
+    var text = document.getElementById("customLyrics").value;
+    var every = +document.getElementById("customEvery").value;
+    var title = document.getElementById("customTitle").value.trim();
+    builderMsg.className = "builder-msg";
+    if (!videoId){
+      builderMsg.className = "builder-msg err";
+      builderMsg.textContent = "YouTube URL または動画IDを確認してください。";
+      return;
+    }
+    if (!text.trim()){
+      builderMsg.className = "builder-msg err";
+      builderMsg.textContent = "歌詞を入力してください。";
+      return;
+    }
+    var lesson = buildLesson(videoId, title, text, every);
+    if (!lesson){
+      builderMsg.className = "builder-msg err";
+      builderMsg.textContent = "歌詞を読み取れませんでした。";
+      return;
+    }
+    loadLesson(lesson);
+    builderMsg.textContent = "教材を生成しました（" + lesson.sections.length + "区間）。上の問題から再生できます。";
+    document.querySelector(".layout").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  document.getElementById("restoreBtn").addEventListener("click", function(){
+    loadLesson(SAMPLE);
+    builderMsg.className = "builder-msg";
+    builderMsg.textContent = "Let It Be のテスト教材に戻しました。";
+  });
+
+  render();
+})();
 </script>
 </body>
 </html>
